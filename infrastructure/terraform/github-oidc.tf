@@ -55,6 +55,7 @@ resource "aws_iam_role_policy" "github_ecr_push" {
         Effect = "Allow"
         Action = [
           "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
           "ecr:CompleteLayerUpload",
           "ecr:InitiateLayerUpload",
           "ecr:PutImage",
@@ -64,6 +65,35 @@ resource "aws_iam_role_policy" "github_ecr_push" {
           for repository in aws_ecr_repository.application :
           repository.arn
         ]
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "github_ssm_deploy" {
+  name = "HealthHorizon-GitHub-SSM-Deploy"
+  role = aws_iam_role.github_actions.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ssm:SendCommand"
+        ]
+        Resource = [
+          "arn:aws:ssm:ap-south-1::document/AWS-RunShellScript",
+          "arn:aws:ec2:ap-south-1:882597581176:instance/i-04c70a5b9ec75cc6e"
+        ]
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "ssm:GetCommandInvocation",
+          "ssm:ListCommandInvocations"
+        ]
+        Resource = "*"
       }
     ]
   })
